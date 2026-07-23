@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎂 Happy Birthday</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #0b0e1a 0%, #1a1f30 100%);
+      padding: 1.5rem;
+      transition: background 0.8s ease;
+      overflow: hidden;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 3.5rem;
+      padding: 2.8rem 2.5rem;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 215, 0, 0.12);
+      border: 1px solid rgba(255, 215, 0, 0.15);
+      transition: all 0.4s ease;
+      text-align: center;
+      min-height: 500px;
+      position: relative;
+    }
+
+    /* ===== PASSWORD SCREEN ===== */
+    #password-screen {
+      display: block;
+    }
+
+    /* Profile pic circle */
+    .profile-circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin: 0 auto 1.2rem auto;
+      overflow: hidden;
+      border: 3px solid #f5d742;
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.25);
+      background: #1a1f30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+    }
+
+    .profile-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-circle .fallback {
+      font-size: 3rem;
+      color: #f5d742;
+    }
+
+    #password-screen h1 {
+      font-size: 2.2rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      color: #f5e9c4;
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.2);
+      margin-bottom: 0.3rem;
+    }
+
+    #password-screen .sub {
+      color: #b9b3d6;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px dashed rgba(255, 215, 0, 0.2);
+      padding-bottom: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .input-group label {
+      color: #dfd9f0;
+      font-size: 1rem;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #password-input {
+      background: rgba(10, 14, 26, 0.7);
+      border: 1px solid #3d3f5e;
+      border-radius: 60px;
+      padding: 0.9rem 1.8rem;
+      font-size: 1.3rem;
+      width: 140px;
+      text-align: center;
+      color: #f5e9c4;
+      outline: none;
+      transition: 0.3s;
+      letter-spacing: 4px;
+      font-weight: 500;
+    }
+
+    #password-input:focus {
+      border-color: #f5d742;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.25);
+    }
+
+    #password-input::placeholder {
+      color: #5a5a7a;
+      letter-spacing: 2px;
+      font-weight: 300;
+    }
+
+    .btn-glow {
+      background: linear-gradient(135deg, #f5d742, #e6b800);
+      border: none;
+      padding: 0.9rem 2.4rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #0b0e1a;
+      cursor: pointer;
+      transition: 0.25s;
+      box-shadow: 0 8px 20px rgba(255, 215, 0, 0.25);
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-glow:hover {
+      transform: scale(1.04);
+      box-shadow: 0 12px 30px rgba(255, 215, 0, 0.45);
+      background: linear-gradient(135deg, #ffe066, #f5c800);
+    }
+
+    .btn-glow:active {
+      transform: scale(0.96);
+    }
+
+    .error-msg {
+      color: #ff9a8b;
+      background: rgba(255, 70, 70, 0.12);
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 100, 100, 0.2);
+      min-height: 2.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 0.2rem;
+      width: 100%;
+      transition: 0.3s;
+    }
+
+    .error-msg.hidden {
+      opacity: 0;
+      visibility: hidden;
+      min-height: 0;
+      padding: 0 1.2rem;
+      margin: 0;
+      height: 0;
+      border: none;
+    }
+
+    /* ===== LOADING SCREEN ===== */
+    #loading-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 0;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .loading-hello {
+      font-size: 5rem;
+      margin-bottom: 0.8rem;
+      animation: helloWave 0.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes helloWave {
+      0% { transform: rotate(-5deg) scale(1); }
+      100% { transform: rotate(5deg) scale(1.05); }
+    }
+
+    .loading-text {
+      color: #f5e9c4;
+      font-size: 1.4rem;
+      font-weight: 400;
+      letter-spacing: 2px;
+      margin-bottom: 1.2rem;
+    }
+
+    .loading-bar-bg {
+      width: 80%;
+      max-width: 300px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 60px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 215, 0, 0.15);
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f5d742, #ffbe2e, #f5d742);
+      border-radius: 60px;
+      transition: width 0.05s linear;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    }
+
+    .loading-percent {
+      color: #b9b3d6;
+      font-size: 0.9rem;
+      margin-top: 0.6rem;
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+
+    /* ===== BIRTHDAY SCREEN ===== */
+    #birthday-screen {
+      display: none;
+      animation: popIn 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .birthday-icon {
+      font-size: 3.8rem;
+      line-height: 1;
+      margin-bottom: 0.1rem;
+      filter: drop-shadow(0 8px 20px rgba(255, 215, 0, 0.25));
+    }
+
+    .birthday-title {
+      font-size: 3.2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #f9e05d, #ffbe2e, #f9e05d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+      margin: 0.1rem 0 0.2rem;
+      text-shadow: 0 0 30px rgba(255, 215, 0, 0.15);
+    }
+
+    .birthday-sub {
+      color: #d6cef0;
+      font-size: 1rem;
+      background: rgba(255, 215, 0, 0.06);
+      padding: 0.4rem 1.4rem;
+      border-radius: 60px;
+      display: inline-block;
+      border: 1px solid rgba(255, 215, 0, 0.12);
+      backdrop-filter: blur(6px);
+      margin: 0.2rem 0 1.2rem;
+    }
+
+    .cake-emoji {
+      font-size: 4rem;
+      display: block;
+      margin: 0.2rem 0;
+      animation: floatCake 4s ease-in-out infinite;
+    }
+
+    @keyframes floatCake {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+
+    .message-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 1.8rem;
+      padding: 1.2rem 1.5rem;
+      margin: 0.8rem 0 1.2rem;
+      border-left: 4px solid #f5d742;
+      backdrop-filter: blur(4px);
+    }
+
+    .message-box p {
+      color: #f0ecfc;
+      font-size: 1rem;
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    .message-box .highlight {
+      color: #f5d742;
+      font-weight: 500;
+    }
+
+    /* ===== CAROUSEL ===== */
+    .carousel-section {
+      margin-top: 1.2rem;
+      position: relative;
+    }
+
+    .carousel-title {
+      color: #b9b3d6;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+      opacity: 0.7;
+    }
+
+    .carousel-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      position: relative;
+    }
+
+    .carousel-btn {
+      background: rgba(255, 215, 0, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      color: #f5d742;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      backdrop-filter: blur(4px);
+    }
+
+    .carousel-btn:hover {
+      background: rgba(255, 215, 0, 0.2);
+      border-color: #f5d742;
+      transform: scale(1.05);
+    }
+
+    .carousel-btn:active {
+      transform: scale(0.9);
+    }
+
+    .carousel-image-wrapper {
+      width: 140px;
+      height: 140px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 215, 0, 0.2);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+      background: #1a1f30;
+      flex-shrink: 0;
+      transition: 0.3s;
+    }
+
+    .carousel-image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+
+    .carousel-image-wrapper img.slide-left {
+      animation: slideLeft 0.4s ease forwards;
+    }
+
+    .carousel-image-wrapper img.slide-right {
+      animation: slideRight 0.4s ease forwards;
+    }
+
+    @keyframes slideLeft {
+      0% { transform: translateX(30px) scale(0.9); opacity: 0.3; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes slideRight {
+      0% { transform: translateX(-30px) scale(0.9); opacity: 0.3; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 0.8rem;
+    }
+
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      transition: 0.3s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .carousel-dot.active {
+      background: #f5d742;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+      width: 24px;
+      border-radius: 10px;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      color: #d6cef0;
+      padding: 0.5rem 1.6rem;
+      border-radius: 60px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.25s;
+      margin-top: 1rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 215, 0, 0.08);
+      border-color: #f5d742;
+      color: #fff5d6;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      .card {
+        padding: 2rem 1.2rem;
+        border-radius: 2.5rem;
+        min-height: 420px;
+      }
+
+      #password-screen h1 {
+        font-size: 1.8rem;
+      }
+
+      .birthday-title {
+        font-size: 2.4rem;
+      }
+
+      .profile-circle {
+        width: 80px;
+        height: 80px;
+      }
+
+      .carousel-image-wrapper {
+        width: 110px;
+        height: 110px;
+      }
+
+      .carousel-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+      }
+
+      .cake-emoji {
+        font-size: 3.2rem;
+      }
+
+      .loading-hello {
+        font-size: 3.8rem;
+      }
+
+      .input-row {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      #password-input {
+        width: 120px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .card {
+        padding: 1.5rem 0.8rem;
+      }
+
+      .carousel-image-wrapper {
+        width: 90px;
+        height: 90px;
+      }
+
+      .carousel-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="main-card">
+
+  <!-- ========== PASSWORD SCREEN ========== -->
+  <div id="password-screen">
+    <!-- Circle profile pic (1.png) -->
+    <div class="profile-circle" id="profilePic">
+      <img src="assets/1.png" alt="profile" id="profileImg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="fallback" style="display:none;">🎀</div>
+    </div>
+
+    <h1>🔐 welcome</h1>
+    <div class="sub">enter the 2‑digit age code</div>
+
+    <div class="input-group">
+      <label for="password-input">password</label>
+      <div class="input-row">
+        <input type="password" id="password-input" placeholder="••" maxlength="2" inputmode="numeric" autocomplete="off" />
+        <button class="btn-glow" id="unlock-btn">✨ unlock</button>
+      </div>
+      <div id="error-msg" class="error-msg hidden">⚠️ wrong password · try again</div>
+    </div>
+  </div>
+
+  <!-- ========== LOADING SCREEN ========== -->
+  <div id="loading-screen">
+    <div class="loading-hello">🎀</div>
+    <div class="loading-text">Hello Kitty is coming...</div>
+    <div class="loading-bar-bg">
+      <div class="loading-bar-fill" id="loadingBar"></div>
+    </div>
+    <div class="loading-percent" id="loadingPercent">0%</div>
+  </div>
+
+  <!-- ========== BIRTHDAY SCREEN ========== -->
+  <div id="birthday-screen">
+    <div class="birthday-icon">🎉</div>
+    <div class="birthday-title">Happy Birthday</div>
+    <div class="birthday-sub">🎈 you made it 🎈</div>
+
+    <span class="cake-emoji">🎂</span>
+
+    <div class="message-box">
+      <p>
+        🥳 <span class="highlight">22</span> looks incredible on you! <br />
+        may your day be filled with <span class="highlight">joy</span>, <br />
+        cake &amp; wonderful surprises. 🎁
+      </p>
+    </div>
+
+    <!-- ===== CAROUSEL ===== -->
+    <div class="carousel-section">
+      <div class="carousel-title">✨ memories ✨</div>
+      <div class="carousel-container">
+        <button class="carousel-btn" id="prevBtn">❮</button>
+        <div class="carousel-image-wrapper" id="carouselWrapper">
+          <img src="assets/2.png" alt="photo 1" id="carouselImg" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%231a1f30%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23f5d742%22 font-size=%2224%22 font-family=%22sans-serif%22%3E📸%3C/text%3E%3C/svg%3E'" />
+        </div>
+        <button class="carousel-btn" id="nextBtn">❯</button>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </div>
+
+    <button class="btn-reset" id="reset-btn">↺ back to gate</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ===== DOM ELEMENTS =====
+    const passwordScreen = document.getElementById('password-screen');
+    const loadingScreen = document.getElementById('loading-screen');
+    const birthdayScreen = document.getElementById('birthday-screen');
+    const passwordInput = document.getElementById('password-input');
+    const unlockBtn = document.getElementById('unlock-btn');
+    const errorMsg = document.getElementById('error-msg');
+    const resetBtn = document.getElementById('reset-btn');
+    const loadingBar = document.getElementById('loadingBar');
+    const loadingPercent = document.getElementById('loadingPercent');
+    const carouselImg = document.getElementById('carouselImg');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('carouselDots');
+
+    // ===== CONFIG =====
+    const CORRECT_PASSWORD = '22';
+    const IMAGES = ['assets/2.png', 'assets/3.png', 'assets/4.png'];
+    let currentIndex = 0;
+    let isLoading = false;
+
+    // ===== INIT CAROUSEL DOTS =====
+    function initDots() {
+      dotsContainer.innerHTML = '';
+      IMAGES.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'carousel-dot' + (i === currentIndex ? ' active' : '');
+        dot.dataset.index = i;
+        dot.addEventListener('click', () => goToImage(i));
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function updateDots() {
+      const dots = dotsContainer.querySelectorAll('.carousel-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentIndex);
+      });
+    }
+
+    // ===== CAROUSEL NAVIGATION =====
+    function goToImage(index, direction = 'right') {
+      if (index < 0) index = IMAGES.length - 1;
+      if (index >= IMAGES.length) index = 0;
+      currentIndex = index;
+
+      // Add animation class
+      carouselImg.className = '';
+      // Force reflow
+      void carouselImg.offsetWidth;
+      carouselImg.className = direction === 'right' ? 'slide-right' : 'slide-left';
+
+      // Update image
+      carouselImg.src = IMAGES[currentIndex];
+      carouselImg.onerror = function() {
+        this.src = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%231a1f30%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23f5d742%22 font-size=%2224%22 font-family=%22sans-serif%22%3E📸%3C/text%3E%3C/svg%3E";
+      };
+
+      updateDots();
+    }
+
+    function nextImage() {
+      goToImage(currentIndex + 1, 'right');
+    }
+
+    function prevImage() {
+      goToImage(currentIndex - 1, 'left');
+    }
+
+    // ===== LOADING ANIMATION =====
+    function showLoading(callback) {
+      if (isLoading) return;
+      isLoading = true;
+
+      passwordScreen.style.display = 'none';
+      loadingScreen.style.display = 'flex';
+      loadingScreen.style.animation = 'fadeIn 0.4s ease';
+
+      let progress = 0;
+      const speed = 12; // faster loading (1-2 seconds total)
+
+      function updateLoading() {
+        if (progress >= 100) {
+          loadingBar.style.width = '100%';
+          loadingPercent.textContent = '100%';
+          setTimeout(() => {
+            isLoading = false;
+            if (callback) callback();
+          }, 300);
+          return;
+        }
+
+        progress += speed;
+        if (progress > 100) progress = 100;
+        loadingBar.style.width = progress + '%';
+        loadingPercent.textContent = Math.floor(progress) + '%';
+        setTimeout(updateLoading, 50); // ~50ms per step = ~1.7s total
+      }
+
+      updateLoading();
+    }
+
+    // ===== SHOW BIRTHDAY =====
+    function showBirthday() {
+      loadingScreen.style.display = 'none';
+      birthdayScreen.style.display = 'block';
+      birthdayScreen.style.animation = 'popIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2)';
+      document.body.style.background = 'linear-gradient(145deg, #1a1f2e 0%, #2a1f2e 100%)';
+      // Reset carousel to first image
+      currentIndex = 0;
+      goToImage(0, 'right');
+    }
+
+    // ===== SHOW PASSWORD SCREEN =====
+    function showPasswordScreen() {
+      passwordScreen.style.display = 'block';
+      loadingScreen.style.display = 'none';
+      birthdayScreen.style.display = 'none';
+      errorMsg.classList.add('hidden');
+      passwordInput.value = '';
+      document.body.style.background = 'linear-gradient(145deg, #0b0e1a 0%, #1a1f30 100%)';
+      passwordInput.focus();
+    }
+
+    // ===== ATTEMPT UNLOCK =====
+    function attemptUnlock() {
+      if (isLoading) return;
+
+      const entered = passwordInput.value.trim();
+
+      if (entered.length !== 2 || !/^\d{2}$/.test(entered)) {
+        errorMsg.classList.remove('hidden');
+        errorMsg.innerHTML = '⚠️ enter exactly 2 digits (e.g. 22)';
+        passwordInput.value = '';
+        passwordInput.focus();
+        return;
+      }
+
+      if (entered === CORRECT_PASSWORD) {
+        errorMsg.classList.add('hidden');
+        // Show loading then birthday
+        showLoading(() => {
+          showBirthday();
+        });
+      } else {
+        errorMsg.classList.remove('hidden');
+        errorMsg.innerHTML = '❌ wrong password · try again';
+        passwordInput.value = '';
+        passwordInput.focus();
+        passwordInput.style.transition = '0.1s';
+        passwordInput.style.transform = 'scale(0.96)';
+        setTimeout(() => {
+          passwordInput.style.transform = 'scale(1)';
+        }, 120);
+      }
+    }
+
+    // ===== EVENT LISTENERS =====
+    unlockBtn.addEventListener('click', attemptUnlock);
+
+    passwordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        attemptUnlock();
+      }
+    });
+
+    resetBtn.addEventListener('click', showPasswordScreen);
+
+    // Carousel controls
+    nextBtn.addEventListener('click', nextImage);
+    prevBtn.addEventListener('click', prevImage);
+
+    // Keyboard arrow keys for carousel
+    document.addEventListener('keydown', (e) => {
+      if (birthdayScreen.style.display === 'block') {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextImage();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevImage();
+        }
+      }
+    });
+
+    // Touch swipe support for carousel
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    const carouselWrapper = document.getElementById('carouselWrapper');
+    carouselWrapper.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    carouselWrapper.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 30) {
+        if (diff > 0) {
+          nextImage();
+        } else {
+          prevImage();
+        }
+      }
+    }, { passive: true });
+
+    // ===== LIMIT INPUT =====
+    passwordInput.addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 2);
+    });
+
+    passwordInput.addEventListener('paste', function(e) {
+      e.preventDefault();
+      const pasted = (e.clipboardData || window.clipboardData).getData('text');
+      const cleaned = pasted.replace(/\D/g, '').slice(0, 2);
+      this.value = cleaned;
+    });
+
+    // ===== PROFILE PIC FALLBACK =====
+    const profileImg = document.getElementById('profileImg');
+    profileImg.onerror = function() {
+      this.style.display = 'none';
+      this.nextElementSibling.style.display = 'flex';
+    };
+
+    // ===== INIT =====
+    window.addEventListener('load', () => {
+      showPasswordScreen();
+      initDots();
+      // Set initial carousel image
+      carouselImg.src = IMAGES[0];
+      carouselImg.onerror = function() {
+        this.src = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%231a1f30%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23f5d742%22 font-size=%2224%22 font-family=%22sans-serif%22%3E📸%3C/text%3E%3C/svg%3E";
+      };
+    });
+
+  })();
+</script>
+
+</body>
+</html>
